@@ -1,0 +1,307 @@
+{
+  "entities": {
+    "PharmacyProfile": {
+      "title": "PharmacyProfile",
+      "description": "Public regulatory metadata for a licensed retail or hospital pharmacy.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "firmName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "isHospitalPharmacy": {
+          "type": "boolean"
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "drugLicenceNos": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "licenceHolderName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "licenceHolderAddress": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 360
+        },
+        "premisesAddress": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 360
+        },
+        "contactPhone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 30
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "suspended"]
+        },
+        "lastStockUpdate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "skuCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "slug",
+        "firmName",
+        "city",
+        "isHospitalPharmacy",
+        "drugLicenceNos",
+        "licenceHolderName",
+        "licenceHolderAddress",
+        "premisesAddress",
+        "contactPhone",
+        "status",
+        "skuCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PharmacyAccess": {
+      "title": "PharmacyAccess",
+      "description": "Private allowlist of authorised pharmacy owner Gmail addresses.",
+      "type": "object",
+      "properties": {
+        "adminEmails": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["adminEmails", "updatedAt"]
+    },
+    "Pharmacist": {
+      "title": "Pharmacist",
+      "description": "Appointed registered pharmacist credentials and portrait.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "registrationNumber": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "photoDataUrl": {
+          "type": "string",
+          "maxLength": 150000
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["fullName", "registrationNumber", "isActive", "updatedAt"]
+    },
+    "MedicineItem": {
+      "title": "MedicineItem",
+      "description": "Weekly disclosed medicine stock entry.",
+      "type": "object",
+      "properties": {
+        "brandName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "genericName": {
+          "type": "string",
+          "maxLength": 260
+        },
+        "manufacturer": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "stockStatus": {
+          "type": "string",
+          "enum": ["In Stock", "Out of Stock"]
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "ptrPrice": {
+          "type": "number"
+        },
+        "ptcPrice": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["brandName", "genericName", "manufacturer", "stockStatus", "updatedAt"]
+    },
+    "StockUploadLog": {
+      "title": "StockUploadLog",
+      "description": "Immutable weekly stock upload audit record.",
+      "type": "object",
+      "properties": {
+        "filename": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "uploadedBy": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "skuCount": {
+          "type": "integer"
+        },
+        "inStockCount": {
+          "type": "integer"
+        },
+        "outOfStockCount": {
+          "type": "integer"
+        },
+        "aiAssisted": {
+          "type": "boolean"
+        },
+        "uploadedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["filename", "uploadedBy", "skuCount", "inStockCount", "outOfStockCount", "aiAssisted", "uploadedAt"]
+    },
+    "SupplierLog": {
+      "title": "SupplierLog",
+      "description": "Private internal wholesale supplier verification register.",
+      "type": "object",
+      "properties": {
+        "supplierName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "agencyName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "mobileNumber": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 15
+        },
+        "aadhaarLast4": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 4,
+          "pattern": "^[0-9]{4}$"
+        },
+        "idVerified": {
+          "type": "boolean"
+        },
+        "deliveryDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "loggedBy": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["supplierName", "agencyName", "mobileNumber", "aadhaarLast4", "idVerified", "deliveryDate", "loggedBy", "updatedAt"]
+    },
+    "UserStoreMap": {
+      "title": "UserStoreMap",
+      "description": "Mapping from pharmacy owner email to managed store branches.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "stores": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "stores", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/pharmacies/{slug}": {
+      "schema": { "$ref": "#/entities/PharmacyProfile" },
+      "description": "Publicly accessible single-document lookup for a licensed pharmacy."
+    },
+    "/pharmacies/{slug}/private/access": {
+      "schema": { "$ref": "#/entities/PharmacyAccess" },
+      "description": "Private adminEmails allowlist for tenant authorization."
+    },
+    "/pharmacies/{slug}/pharmacists/{id}": {
+      "schema": { "$ref": "#/entities/Pharmacist" },
+      "description": "Public registered pharmacist credentials and portrait."
+    },
+    "/pharmacies/{slug}/medicine_stock/{id}": {
+      "schema": { "$ref": "#/entities/MedicineItem" },
+      "description": "Public weekly medicine stock ledger entries."
+    },
+    "/pharmacies/{slug}/stock_upload_logs/{id}": {
+      "schema": { "$ref": "#/entities/StockUploadLog" },
+      "description": "Private immutable audit trail of weekly stock publications."
+    },
+    "/pharmacies/{slug}/supplier_logs/{id}": {
+      "schema": { "$ref": "#/entities/SupplierLog" },
+      "description": "Private internal wholesale supplier verification register."
+    },
+    "/user_store_map/{email}": {
+      "schema": { "$ref": "#/entities/UserStoreMap" },
+      "description": "Maps signed-in owner Gmail addresses to managed pharmacy branches."
+    }
+  }
+}

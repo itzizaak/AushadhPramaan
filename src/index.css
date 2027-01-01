@@ -1,0 +1,276 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", "Noto Sans Devanagari", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-cream: #FAF6EE;
+  --color-ivory: #FFFDF9;
+  --color-border-warm: #EADFCF;
+  --color-saffron: #EA580C;
+  --color-saffron-hover: #C2410C;
+  --color-saffron-soft: #FFF7ED;
+  --color-saffron-border: #FED7AA;
+  --color-sky-navy: #0C4A6E;
+  --color-sky-navy-hover: #075985;
+  --color-sky-accent: #0EA5E9;
+  --color-sky-deep: #0284C7;
+  --color-sky-bright: #38BDF8;
+  --color-sky-soft: #E0F2FE;
+  --color-sky-border: #BAE6FD;
+  --color-body: #334155;
+  --color-muted: #64748B;
+  --color-emerald-clinical: #15803D;
+  --color-amber-clinical: #B45309;
+  --color-crimson-clinical: #B91C1C;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #FAF6EE;
+    color: #0C4A6E;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #FAF6EE;
+    color: #0C4A6E;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-devanagari {
+    font-family: "Noto Sans Devanagari", "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0EA5E9;
+    outline-offset: 2px;
+  }
+}
+
+/* Custom BrandLogo & Heritage Animations */
+@keyframes logo-stroke-draw {
+  from {
+    stroke-dashoffset: 140;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes logo-cross-draw {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes logo-lotus-bloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.75) translateY(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes logo-halo-pulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes splash-reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes splash-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes card-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-logo-shield {
+  stroke-dasharray: 140;
+  stroke-dashoffset: 140;
+  animation: logo-stroke-draw 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-logo-ring {
+  stroke-dasharray: 140;
+  stroke-dashoffset: 140;
+  animation: logo-stroke-draw 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+}
+
+.animate-logo-cross {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: logo-cross-draw 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.38s forwards;
+}
+
+.animate-logo-lotus {
+  transform-origin: center 26px;
+  opacity: 0;
+  animation: logo-lotus-bloom 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.62s forwards;
+}
+
+.animate-logo-halo {
+  transform-origin: center;
+  animation: logo-halo-pulse 2.4s ease-in-out infinite;
+}
+
+.animate-splash-up {
+  opacity: 0;
+  animation: splash-reveal-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-splash-progress {
+  transform-origin: left center;
+  animation: splash-progress 1.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-card-in {
+  opacity: 0;
+  animation: card-fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.heritage-hero-bg {
+  background-color: #FAF6EE;
+  background-image:
+    radial-gradient(ellipse 68% 60% at 12% 10%, rgba(224, 242, 254, 0.85) 0%, rgba(224, 242, 254, 0) 68%),
+    radial-gradient(ellipse 58% 52% at 88% 18%, rgba(255, 237, 213, 0.85) 0%, rgba(255, 237, 213, 0) 65%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-logo-shield,
+  .animate-logo-ring,
+  .animate-logo-cross,
+  .animate-logo-lotus,
+  .animate-logo-halo,
+  .animate-splash-up,
+  .animate-splash-progress,
+  .animate-card-in {
+    animation: none !important;
+    opacity: 1 !important;
+    stroke-dashoffset: 0 !important;
+    transform: none !important;
+  }
+}
+
+/* Crisp regulatory print layouts for Counter QR Standees & 1-page Inspector Logs */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  html, body {
+    background: #FFFFFF !important;
+    color: #0C4A6E !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-container {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #FFFFFF !important;
+  }
+
+  .print-standee {
+    border: 2px solid #0C4A6E !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    background: #FFFFFF !important;
+    box-shadow: none !important;
+    margin: 0 auto !important;
+    max-width: 100% !important;
+    padding: 20px 24px !important;
+  }
+
+  .print-table-wrap {
+    overflow: visible !important;
+  }
+
+  .print-table {
+    width: 100% !important;
+    table-layout: fixed !important;
+  }
+
+  .print-table th,
+  .print-table td {
+    padding: 6px 6px !important;
+    font-size: 10px !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    white-space: normal !important;
+  }
+
+  .print-table tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .print-table thead {
+    display: table-header-group;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "AushadhPraman (औषध प्रमाण)",
+  "description": "Multi-tenant UP FSDA pharmacy compliance and public disclosure registry (Circular FSDA/OC/2026-27/3208) for retail and hospital pharmacies across Uttar Pradesh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,339 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core identity and validation helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function userEmailLower() {
+      return request.auth.token.email.lower();
+    }
+
+    function isSuperAdmin() {
+      return isVerifiedEmail()
+        && userEmailLower() == 'imohdsahilansari@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlug(slug) {
+      return slug is string
+        && slug.size() >= 2
+        && slug.size() <= 100
+        && slug.matches('^[a-z0-9\\-]+$');
+    }
+
+    function isValidEmailKey(emailKey) {
+      return emailKey is string
+        && emailKey.size() >= 3
+        && emailKey.size() <= 160
+        && emailKey.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isStoreAdmin(slug) {
+      let accessPath = /databases/$(database)/documents/pharmacies/$(slug)/private/access;
+      return isVerifiedEmail()
+        && exists(accessPath)
+        && (userEmailLower() in get(accessPath).data.adminEmails);
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptionalNumber(data, key, minVal, maxVal) {
+      return !(key in data) || (data[key] is number && data[key] >= minVal && data[key] <= maxVal);
+    }
+
+    function isOptionalTimestamp(data, key) {
+      return !(key in data) || (data[key] is timestamp);
+    }
+
+    function isValidPharmacy(data, slug) {
+      return data.keys().hasAll([
+          'slug',
+          'firmName',
+          'city',
+          'isHospitalPharmacy',
+          'drugLicenceNos',
+          'licenceHolderName',
+          'licenceHolderAddress',
+          'premisesAddress',
+          'contactPhone',
+          'status',
+          'skuCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'slug',
+          'firmName',
+          'city',
+          'isHospitalPharmacy',
+          'isDemo',
+          'drugLicenceNos',
+          'licenceHolderName',
+          'licenceHolderAddress',
+          'premisesAddress',
+          'contactPhone',
+          'status',
+          'lastStockUpdate',
+          'skuCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.slug is string && data.slug == slug && isValidSlug(data.slug)
+        && data.firmName is string && data.firmName.size() >= 2 && data.firmName.size() <= 160
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+        && data.isHospitalPharmacy is bool
+        && (!('isDemo' in data) || data.isDemo is bool)
+        && data.drugLicenceNos is string && data.drugLicenceNos.size() >= 2 && data.drugLicenceNos.size() <= 200
+        && data.licenceHolderName is string && data.licenceHolderName.size() >= 2 && data.licenceHolderName.size() <= 140
+        && data.licenceHolderAddress is string && data.licenceHolderAddress.size() >= 5 && data.licenceHolderAddress.size() <= 360
+        && data.premisesAddress is string && data.premisesAddress.size() >= 5 && data.premisesAddress.size() <= 360
+        && data.contactPhone is string && data.contactPhone.size() >= 7 && data.contactPhone.size() <= 30
+        && (data.status == 'active' || data.status == 'suspended')
+        && data.skuCount is int && data.skuCount >= 0 && data.skuCount <= 50000
+        && isOptionalTimestamp(data, 'lastStockUpdate')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateAccess(data) {
+      return data.keys().hasAll(['adminEmails', 'updatedAt'])
+        && data.keys().hasOnly(['adminEmails', 'updatedAt'])
+        && data.adminEmails is list
+        && data.adminEmails.size() <= 20
+        && (data.adminEmails.size() == 0 || data.adminEmails[0] is string)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPharmacist(data) {
+      return data.keys().hasAll(['fullName', 'registrationNumber', 'isActive', 'updatedAt'])
+        && data.keys().hasOnly(['fullName', 'registrationNumber', 'photoDataUrl', 'isActive', 'updatedAt'])
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 140
+        && data.registrationNumber is string && data.registrationNumber.size() >= 2 && data.registrationNumber.size() <= 80
+        && isOptionalString(data, 'photoDataUrl', 150000)
+        && (!('photoDataUrl' in data) || data.photoDataUrl.size() == 0 || data.photoDataUrl.matches('^data:image/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$'))
+        && data.isActive is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMedicine(data) {
+      return data.keys().hasAll(['brandName', 'genericName', 'manufacturer', 'stockStatus', 'updatedAt'])
+        && data.keys().hasOnly(['brandName', 'genericName', 'manufacturer', 'stockStatus', 'quantity', 'ptrPrice', 'ptcPrice', 'updatedAt'])
+        && data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 180
+        && data.genericName is string && data.genericName.size() <= 260
+        && data.manufacturer is string && data.manufacturer.size() <= 160
+        && (data.stockStatus == 'In Stock' || data.stockStatus == 'Out of Stock')
+        && isOptionalNumber(data, 'quantity', 0, 1000000)
+        && isOptionalNumber(data, 'ptrPrice', 0, 1000000)
+        && isOptionalNumber(data, 'ptcPrice', 0, 1000000)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUploadLog(data) {
+      return data.keys().hasAll(['filename', 'uploadedBy', 'skuCount', 'inStockCount', 'outOfStockCount', 'aiAssisted', 'uploadedAt'])
+        && data.keys().hasOnly(['filename', 'uploadedBy', 'skuCount', 'inStockCount', 'outOfStockCount', 'aiAssisted', 'uploadedAt'])
+        && data.filename is string && data.filename.size() >= 1 && data.filename.size() <= 200
+        && data.uploadedBy is string && data.uploadedBy.lower() == userEmailLower() && data.uploadedBy.size() <= 160
+        && data.skuCount is int && data.skuCount >= 0 && data.skuCount <= 50000
+        && data.inStockCount is int && data.inStockCount >= 0 && data.inStockCount <= 50000
+        && data.outOfStockCount is int && data.outOfStockCount >= 0 && data.outOfStockCount <= 50000
+        && data.aiAssisted is bool
+        && data.uploadedAt is timestamp
+        && data.uploadedAt == request.time;
+    }
+
+    function isValidSupplierLog(data) {
+      return data.keys().hasAll(['supplierName', 'agencyName', 'mobileNumber', 'aadhaarLast4', 'idVerified', 'deliveryDate', 'loggedBy', 'updatedAt'])
+        && data.keys().hasOnly(['supplierName', 'agencyName', 'mobileNumber', 'aadhaarLast4', 'idVerified', 'deliveryDate', 'notes', 'loggedBy', 'updatedAt'])
+        && data.supplierName is string && data.supplierName.size() >= 2 && data.supplierName.size() <= 140
+        && data.agencyName is string && data.agencyName.size() >= 2 && data.agencyName.size() <= 160
+        && data.mobileNumber is string && data.mobileNumber.size() >= 10 && data.mobileNumber.size() <= 15
+        && data.aadhaarLast4 is string && data.aadhaarLast4.matches('^[0-9]{4}$')
+        && data.idVerified is bool
+        && data.deliveryDate is string && data.deliveryDate.size() >= 8 && data.deliveryDate.size() <= 20
+        && isOptionalString(data, 'notes', 400)
+        && data.loggedBy is string && data.loggedBy.size() <= 160
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserStoreMap(data) {
+      return data.keys().hasAll(['email', 'stores', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'stores', 'updatedAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.stores is list && data.stores.size() <= 50
+        && (data.stores.size() == 0 || data.stores[0] is map)
+        && data.updatedAt is timestamp;
+    }
+
+    // 1. Public Pharmacy Registry Metadata (single-doc get public, list Super-Admin only)
+    match /pharmacies/{slug} {
+      allow get: if isValidSlug(slug);
+      allow list: if isSuperAdmin();
+      allow create: if isSignedIn()
+        && isSuperAdmin()
+        && isValidSlug(slug)
+        && isValidPharmacy(incoming(), slug)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidSlug(slug)
+        && isValidPharmacy(incoming(), slug)
+        && incoming().slug == existing().slug
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isSuperAdmin()
+          || (
+            isStoreAdmin(slug)
+            && incoming().status == existing().status
+            && (!('isDemo' in existing()) || incoming().isDemo == existing().isDemo)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'firmName',
+              'city',
+              'isHospitalPharmacy',
+              'drugLicenceNos',
+              'licenceHolderName',
+              'licenceHolderAddress',
+              'premisesAddress',
+              'contactPhone',
+              'lastStockUpdate',
+              'skuCount',
+              'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isSuperAdmin() && isValidSlug(slug);
+
+      // 2. Private tenant adminEmails allowlist (never public)
+      match /private/{docId} {
+        allow get: if isSignedIn()
+          && isValidSlug(slug)
+          && docId == 'access'
+          && (isSuperAdmin() || (isVerifiedEmail() && resource != null && (userEmailLower() in existing().adminEmails)));
+        allow list: if isSuperAdmin();
+        allow create, update: if isSignedIn()
+          && isSuperAdmin()
+          && isValidSlug(slug)
+          && docId == 'access'
+          && isValidPrivateAccess(incoming())
+          && incoming().updatedAt == request.time;
+        allow delete: if isSuperAdmin() && isValidSlug(slug) && docId == 'access';
+      }
+
+      // 3. Public Pharmacist Credentials
+      match /pharmacists/{pharmacistId} {
+        allow get: if isValidSlug(slug) && isValidId(pharmacistId);
+        allow list: if isValidSlug(slug);
+        allow create, update: if isSignedIn()
+          && isValidSlug(slug)
+          && isValidId(pharmacistId)
+          && isValidPharmacist(incoming())
+          && incoming().updatedAt == request.time
+          && (isSuperAdmin() || isStoreAdmin(slug));
+        allow delete: if isSignedIn()
+          && isValidSlug(slug)
+          && isValidId(pharmacistId)
+          && (isSuperAdmin() || isStoreAdmin(slug));
+      }
+
+      // 4. Public Weekly Medicine Stock Ledger
+      match /medicine_stock/{medicineId} {
+        allow get: if isValidSlug(slug) && isValidId(medicineId);
+        allow list: if isValidSlug(slug);
+        allow create, update: if isSignedIn()
+          && isValidSlug(slug)
+          && isValidId(medicineId)
+          && isValidMedicine(incoming())
+          && incoming().updatedAt == request.time
+          && (isSuperAdmin() || isStoreAdmin(slug));
+        allow delete: if isSignedIn()
+          && isValidSlug(slug)
+          && isValidId(medicineId)
+          && (isSuperAdmin() || isStoreAdmin(slug));
+      }
+
+      // 5. Private Immutable Weekly Stock Upload Audit Logs
+      match /stock_upload_logs/{logId} {
+        allow get: if isSignedIn()
+          && isValidSlug(slug)
+          && isValidId(logId)
+          && (isSuperAdmin() || isStoreAdmin(slug));
+        allow list: if isSignedIn()
+          && isValidSlug(slug)
+          && (isSuperAdmin() || isStoreAdmin(slug));
+        allow create: if isSignedIn()
+          && isValidSlug(slug)
+          && isValidId(logId)
+          && isValidUploadLog(incoming())
+          && (isSuperAdmin() || isStoreAdmin(slug));
+        allow update: if false;
+        allow delete: if isSuperAdmin() && isValidSlug(slug) && isValidId(logId);
+      }
+
+      // 6. Private Internal Wholesale Supplier Verification Register
+      match /supplier_logs/{logId} {
+        allow get: if isSignedIn()
+          && isValidSlug(slug)
+          && isValidId(logId)
+          && (isSuperAdmin() || isStoreAdmin(slug));
+        allow list: if isSignedIn()
+          && isValidSlug(slug)
+          && (isSuperAdmin() || isStoreAdmin(slug));
+        allow create, update: if isSignedIn()
+          && isValidSlug(slug)
+          && isValidId(logId)
+          && isValidSupplierLog(incoming())
+          && incoming().updatedAt == request.time
+          && (isSuperAdmin() || isStoreAdmin(slug));
+        allow delete: if isSignedIn()
+          && isValidSlug(slug)
+          && isValidId(logId)
+          && (isSuperAdmin() || isStoreAdmin(slug));
+      }
+    }
+
+    // 7. Owner Gmail -> Assigned Branches Mapping (Super-Admin writes, owner reads own)
+    match /user_store_map/{emailKey} {
+      allow get: if isSignedIn()
+        && isValidEmailKey(emailKey)
+        && (isSuperAdmin() || (isVerifiedEmail() && userEmailLower() == emailKey.lower()));
+      allow list: if isSuperAdmin();
+      allow create, update: if isSignedIn()
+        && isSuperAdmin()
+        && isValidEmailKey(emailKey)
+        && isValidUserStoreMap(incoming())
+        && incoming().email.lower() == emailKey.lower()
+        && incoming().updatedAt == request.time;
+      allow delete: if isSuperAdmin() && isValidEmailKey(emailKey);
+    }
+  }
+}
